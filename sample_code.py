@@ -1,6 +1,5 @@
 from sklearn.model_selection import LeaveOneGroupOut
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import ConfusionMatrixDisplay
 from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
 from sklearn.pipeline import make_pipeline
@@ -31,16 +30,18 @@ annotation_event_id = {
     "Sleep stage W": 1,
     "Sleep stage 1": 2,
     "Sleep stage 2": 2,
-    "Sleep stage 3": 2,
-    "Sleep stage 4": 2,
-    "Sleep stage R": 2,
+    "Sleep stage 3": 3,
+    "Sleep stage 4": 3,
+    "Sleep stage R": 4,
 }
 
 # We want to combine stages 3 and 4, and 1 and 2, to add a layer of abstraction for the user, and make classification easier
 
 event_id = {
     "Awake": 1,
-    "Sleep": 2,
+    "Light Sleep": 2,
+    "Deep Sleep": 3,
+    "REM Sleep": 4,
 }
 
 frequency_bands = {
@@ -83,8 +84,8 @@ def load_data(subject_index, night):
     annotations_local = mne.read_annotations(subject_files[night])
 
     # Crop annotations subroutine
-    sleep_start = annotations_local[1]["onset"] - 30 * 6 * 60 # Change to more than 4 hours before onset?? I don't think the classes are balanced
-    sleep_end = annotations_local[-2]["onset"] + 30 * 6 * 60
+    sleep_start = annotations_local[1]["onset"] - 30 * 4 * 60 # Change to more than 4 hours before onset?? I don't think the classes are balanced
+    sleep_end = annotations_local[-2]["onset"] + 30 * 4 * 60
     annotations_local.crop(sleep_start, sleep_end)
 
     raw_file_local.set_annotations(annotations_local)
@@ -99,7 +100,7 @@ def create_events(raw_file_local):
     events_local, _ = mne.events_from_annotations(raw_file_local, event_id=annotation_event_id, chunk_duration=30.0)
 
     # Create a dictionary linking the number of events to a label
-    event_id_local = dict(awake=1, sleep=2)
+    event_id_local = dict(awake=1, light_sleep=2, deep_sleep=3, rem=4)
 
     return events_local, event_id_local
 
@@ -121,12 +122,25 @@ def create_epochs(raw_file_local, events_local, event_id_local):
     epochs_train_local = epochs_local.copy().crop(tmin=0.0, tmax=tmax) # Would need to find out if 0 - 30 is an appropriate crop, and no crop may be needed at all
 
     labels_local = epochs_local.events[0:len(epochs_local), -1]
-    print("Event labels array:")
-    print(labels_local)
+
 
     return epochs_local, epochs_train_local, labels_local
 
-def eeg(epochs, frequency_bands=frequency_bands):
+def load_true_histogram(raw_local, events_local):
+
+    histogram = mne.viz.plot_events(
+        events_local,
+        event_id=event_id,
+        sfreq=raw_local.info["sfreq"],
+        first_samp=events_local[0, 0],
+        show=False,
+
+    )
+
+    axis = histogram.gca()
+    plt.show()
+
+def eeg(epochs):
 
     psd = epochs.compute_psd(picks="eeg", fmin=0.5, fmax=30.0) # Multitaper
     psds, frequencies = psd.get_data(return_freqs=True)
@@ -162,12 +176,17 @@ for subject_index in range(3):
     epochs, _, _ = create_epochs(raw_file, events, event_id)
     all_epochs.append(epochs)
 
+    print("Complete! \n ")
+
+
 print(all_epochs)
 
 
 
 
 # Feature engineering !!!
+
+print("\n\n\n\n Starting Feature engineering \n\n\n\n")
 
 X = []
 y = []
@@ -189,13 +208,16 @@ X = np.concatenate(X, axis=0)
 y = np.concatenate(y, axis=0)
 groups = np.concatenate(groups, axis=0)
 
-# Create pipeline with CSP, FunctionTransformer - might cause overfitting, and LDA
+# Create pipeline with NOT CSP that's for motor imagery!, FunctionTransformer - might cause overfitting, and LDA
 
 
 # LeaveOneGroupOut / Train / test split
+
+print("\n\n\n\n Starting Leave One Group Out  \n\n\n\n")
+
 group_id = 0
 for train, test in LeaveOneGroupOut().split(X, y, groups=groups):
-    print("Processing participants", str(group_id))
+    print("Leaving participant", str(group_id), "out")
     group_id += 1 # Increment
 
     # Training
@@ -221,7 +243,7 @@ for train, test in LeaveOneGroupOut().split(X, y, groups=groups):
     display = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=model.classes_)
 
 
-    display.plot()
+
     print(classification_report(y_test, y_pred, target_names=event_id.keys()))
     print(event_id)
 
@@ -230,14 +252,63 @@ model.fit(X, y)
 joblib.dump(model, "test_model.joblib")
 
 
+
+
+
+
+
+
+
+
 # Trainig the model on NEW data
 
-print("NEW data tested on model to see performance -----------------")
 
-raw_file = load_data(4, 1)
+
+
+
+
+
+raw_file = load_data(0, 1)
+print("Raw file loaded")
+
+# Insert crop annotations subroutine
+
 events, event_id = create_events(raw_file)
+print("Events created from raw file")
 
-epochs, _, _ = create_epochs(raw_file, events, event_id)
+epochs, epochs_train, labels = create_epochs(raw_file, events, event_id)
+print("Epochs created")
+
+load_true_histogram(raw_file, events)
+
+
+print("\n\n\n\n------------- NEW data tested on model to see performance -----------------\n\n\n\n")
+print("Participant 4 is being loaded in order to be tested on for the real hypnogram generation. It represents what the user would enter")
+
+# Load
+[subject_files] = fetch_data(subjects=[0], recording=[1])
+
+raw_file = mne.io.read_raw_edf(
+    subject_files[0],
+    stim_channel="Event marker",
+    infer_types=True,
+    exclude=['horizontal', 'oro-nasal', 'submental', 'rectal'], # Exclude everything except Fpz-Oz?
+    preload=True,
+    verbose="error"
+    )
+
+# Remove frequencies <0.5 and >30.0 as these are likely not from the participant / will not help the model
+raw_file.filter(l_freq=0.5, h_freq=30.0, method="iir") # Basic preprocessing
+
+
+tmax = 30.0 - 1.0 / raw_file.info["sfreq"]
+
+epochs = mne.make_fixed_length_epochs(
+    raw_file,
+    duration=tmax,
+    preload = True,
+    overlap=0,
+)
 
 X = []
 
@@ -254,11 +325,11 @@ preds = new_model.predict(X_new)
 
 
 # Adjust to match YOUR label encoding
-stage_names = {1: "Wake", 2: "Sleep"}
+stage_names = {1: "Wake", 2: "Light Sleep", 3:"Deep Sleep", 4:"REM"}
 
 # Plot order: top = Wake, bottom = N3
-plot_order = ["Wake", "Sleep"]
-level = {name: i for i, name in enumerate(reversed(plot_order))}  # N3=0 ... W=4
+plot_order = ["REM", "Deep Sleep", "Light Sleep", "Wake"]
+level = {name: i for i, name in enumerate(reversed(plot_order))}
 
 y = np.array([level[stage_names[p]] for p in preds])
 
@@ -266,7 +337,7 @@ epoch_seconds = 30  # standard sleep epoch length
 t_hours = np.arange(len(preds)) * epoch_seconds / 3600
 
 fig, ax = plt.subplots(figsize=(12, 3))
-ax.step(t_hours, y, where="post", linewidth=1.5)
+ax.scatter(t_hours, y, s=15)
 ax.set_yticks(list(level.values()))
 ax.set_yticklabels(list(level.keys()))
 ax.set_xlabel("Time (hours)")
