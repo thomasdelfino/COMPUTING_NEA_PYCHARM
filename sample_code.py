@@ -112,7 +112,7 @@ def create_epochs(raw_file_local, events_local, event_id_local):
         events = events_local,
         event_id = event_id_local,
         tmin = tmin, # Set as 0.0
-        tmax = tmax, # Set as 30.0
+        tmax = tmax, # Set as 30.0 - 1.0 / raw_file_local.info["sfreq"]
         proj = True,
         picks=['Fpz-Cz', 'Pz-Oz'],  # Event marker not included otherwise the model may be fed the true sleep stage
         baseline = None,
@@ -120,12 +120,7 @@ def create_epochs(raw_file_local, events_local, event_id_local):
     )
 
 
-    epochs_train_local = epochs_local.copy().crop(tmin=0.0, tmax=tmax) # Would need to find out if 0 - 30 is an appropriate crop, and no crop may be needed at all
-
-    labels_local = epochs_local.events[0:len(epochs_local), -1]
-
-
-    return epochs_local, epochs_train_local, labels_local
+    return epochs_local
 
 def load_true_histogram(raw_local, events_local):
 
@@ -177,7 +172,7 @@ for subject_index in range(7):
     raw_file = load_data(subject_index, 1)
     events, event_id = create_events(raw_file)
 
-    epochs, _, _ = create_epochs(raw_file, events, event_id)
+    epochs = create_epochs(raw_file, events, event_id)
     all_epochs.append(epochs)
 
     print("Complete! \n ")
