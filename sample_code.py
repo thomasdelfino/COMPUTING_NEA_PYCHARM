@@ -3,6 +3,7 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.metrics import ConfusionMatrixDisplay
 from sklearn.metrics import confusion_matrix, accuracy_score, classification_report
 from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer
 import numpy as np
 import mne
 from mne.datasets.sleep_physionet.age import fetch_data
@@ -140,6 +141,9 @@ def load_true_histogram(raw_local, events_local):
     axis = histogram.gca()
     plt.show()
 
+
+# Not my own code yet just for proof of concept
+
 def eeg(epochs):
 
     psd = epochs.compute_psd(picks="eeg", fmin=0.5, fmax=30.0) # Multitaper
@@ -164,10 +168,10 @@ def eeg(epochs):
 
 
 
-# Loading data from all of the participants
+# Loading data from all of the participants / my own code
 
 all_epochs = []
-for subject_index in range(3):
+for subject_index in range(7):
     print("Loading participant", str(subject_index))
 
     raw_file = load_data(subject_index, 1)
@@ -184,7 +188,7 @@ print(all_epochs)
 
 
 
-# Feature engineering !!!
+# Feature engineering !!! from tutorial
 
 print("\n\n\n\n Starting Feature engineering \n\n\n\n")
 
@@ -192,7 +196,7 @@ X = []
 y = []
 groups = []
 
-for group_id, epochs in enumerate(all_epochs):
+for group_id, epochs in enumerate(all_epochs): # Remove enumerate for a counter
     print("Processing participants", str(group_id))
 
     X_epoch = eeg(epochs) # Change these names to be more informative
@@ -208,10 +212,9 @@ X = np.concatenate(X, axis=0)
 y = np.concatenate(y, axis=0)
 groups = np.concatenate(groups, axis=0)
 
-# Create pipeline with NOT CSP that's for motor imagery!, FunctionTransformer - might cause overfitting, and LDA
 
 
-# LeaveOneGroupOut / Train / test split
+# LeaveOneGroupOut / Train / test split / from tutorial
 
 print("\n\n\n\n Starting Leave One Group Out  \n\n\n\n")
 
@@ -221,7 +224,9 @@ for train, test in LeaveOneGroupOut().split(X, y, groups=groups):
     group_id += 1 # Increment
 
     # Training
-    model = make_pipeline(LinearDiscriminantAnalysis())
+
+    # Create pipeline with NOT CSP that's for motor imagery!, FunctionTransformer - might cause overfitting, and LDA
+    model = make_pipeline(LinearDiscriminantAnalysis()) # Using just a single item in the pipeline ensure the model is simple / not overfit
     X_train = X[train]
     y_train = y[train]
     model.fit(X_train, y_train)
@@ -250,101 +255,3 @@ for train, test in LeaveOneGroupOut().split(X, y, groups=groups):
 
 model.fit(X, y)
 joblib.dump(model, "test_model.joblib")
-
-
-
-
-
-
-
-
-
-
-# Trainig the model on NEW data
-
-
-
-
-
-
-
-raw_file = load_data(0, 1)
-print("Raw file loaded")
-
-# Insert crop annotations subroutine
-
-events, event_id = create_events(raw_file)
-print("Events created from raw file")
-
-epochs, epochs_train, labels = create_epochs(raw_file, events, event_id)
-print("Epochs created")
-
-load_true_histogram(raw_file, events)
-
-
-print("\n\n\n\n------------- NEW data tested on model to see performance -----------------\n\n\n\n")
-print("Participant 4 is being loaded in order to be tested on for the real hypnogram generation. It represents what the user would enter")
-
-# Load
-[subject_files] = fetch_data(subjects=[0], recording=[1])
-
-raw_file = mne.io.read_raw_edf(
-    subject_files[0],
-    stim_channel="Event marker",
-    infer_types=True,
-    exclude=['horizontal', 'oro-nasal', 'submental', 'rectal'], # Exclude everything except Fpz-Oz?
-    preload=True,
-    verbose="error"
-    )
-
-# Remove frequencies <0.5 and >30.0 as these are likely not from the participant / will not help the model
-raw_file.filter(l_freq=0.5, h_freq=30.0, method="iir") # Basic preprocessing
-
-
-tmax = 30.0 - 1.0 / raw_file.info["sfreq"]
-
-epochs = mne.make_fixed_length_epochs(
-    raw_file,
-    duration=tmax,
-    preload = True,
-    overlap=0,
-)
-
-X = []
-
-X_epoch = eeg(epochs) # Change these names to be more informative
-
-X.append(X_epoch)
-
-X_new = np.concatenate(X, axis=0)
-
-
-# Warning!!! AI code just used for proof of concept
-new_model = joblib.load("test_model.joblib")
-preds = new_model.predict(X_new)
-
-
-# Adjust to match YOUR label encoding
-stage_names = {1: "Wake", 2: "Light Sleep", 3:"Deep Sleep", 4:"REM"}
-
-# Plot order: top = Wake, bottom = N3
-plot_order = ["REM", "Deep Sleep", "Light Sleep", "Wake"]
-level = {name: i for i, name in enumerate(reversed(plot_order))}
-
-y = np.array([level[stage_names[p]] for p in preds])
-
-epoch_seconds = 30  # standard sleep epoch length
-t_hours = np.arange(len(preds)) * epoch_seconds / 3600
-
-fig, ax = plt.subplots(figsize=(12, 3))
-ax.scatter(t_hours, y, s=15)
-ax.set_yticks(list(level.values()))
-ax.set_yticklabels(list(level.keys()))
-ax.set_xlabel("Time (hours)")
-ax.set_ylabel("Sleep stage")
-ax.set_title("Predicted hypnogram")
-ax.set_xlim(0, t_hours[-1])
-plt.tight_layout()
-plt.show()
-
-
