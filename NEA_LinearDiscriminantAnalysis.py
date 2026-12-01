@@ -166,7 +166,7 @@ for i in sleep_classes:
     sleep_stage_sum = np.zeros((1, M_sleep_stage))
 
     # Calculating mean by adding all of them
-    for row in input:
+    for row in input_sleep_stage:
         sleep_stage_sum = np.add(sleep_stage_sum, row)
 
     # Then dividing
