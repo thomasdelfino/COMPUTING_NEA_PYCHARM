@@ -5,6 +5,7 @@ import mne
 import numpy as np
 from mne.datasets.sleep_physionet.age import fetch_data
 
+
 mne.set_log_level("warning")
 annotation_event_id = {
     "Sleep stage W": 1,
@@ -201,6 +202,69 @@ print(total_mean)
 
 
 
+
+
+# Compute between class matrix
+
+# NEED TO STORE Ni in the computing of means into an numpy array 
+sleep_classes_N = []
+
+
+# need a better name 
+between_class_matrix = np.zeros((10, 10)) #Sb is an (M X M) matrix 
+num_of_classes = 4 # sleep_classes = np.unique(target_output) ????
+
+
+for c in range(num_of_classes): # c was used in the paper 
+  distance_to_mean = np.subtract(sleep_classes_means[c], total_mean)
+  between_class_matrix = np.add( np.matmul(np.matmul(distance_to_mean, sleep_classes_N[c]), np.transpose(distance_to_mean)) # can i do this for matrices / non commutative?
+
+
+
+
+
+                                
+
+# Compute within class matrix 
+
+within_class_matrices = []
+
+within_class_matrix = np.zeros((10, 10))
+
+# Better name for W 
+W = np.zeros() # size of W???
+Ws = []
+
+
+for j in range(num_of_classes): # sleep_classes = np.unique(target_output) ????
+  # Reset within_class_matrix
+  within_class_matrix = np.zeros((10, 10))
+
+  # Reset W
+  W = np.zeros() # size of W???
+
+  mask = (target_output == i) # I had to look up how do only select each class  
+  input_sleep_stage = input[mask]
+  for i in input_sleep_stage: 
+    point_to_mean = np.subtract(i, sleep_classes_means[j])
+    within_class_matrix = np.matmul(point_to_mean, np.transpose(point_to_mean))
+
+    within_class_matrices.append(within_class_matrix)
+
+    # Might as well compute W here as i have everything 
+    # then maybe i dont need within_class_matrices
+
+    W = np.matmul(np.inverse(within_class_matrix), between_class_matrix)
+
+    W_eigenvalues, W_eigenvectors = numpy.linalg.eig(W)
+
+
+
+
+
+# Then we need to sort eigenvectors by their eigenvalues 
+# and project into lower dimensional space???
+
 """
 num_epochs = len(all_epochs)
 #num_light_sleep_epochs =
@@ -250,6 +314,11 @@ y = argmax(linear_discriminant_function)
 # Band powers are strongly correlated so ledoit-wolf classifier
 
 # Evaluation metrics
-
-
 """
+
+
+
+
+
+
+
