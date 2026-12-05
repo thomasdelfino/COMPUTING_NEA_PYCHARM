@@ -1,6 +1,4 @@
-from math import pi
-from math import e
-from math import log
+
 import mne
 import numpy as np
 from mne.datasets.sleep_physionet.age import fetch_data
@@ -148,175 +146,95 @@ target_output = np.concatenate(target_output, axis=0)
 groups = np.concatenate(groups, axis=0)
 
 
-# Compute the mean of each class
 
 
-sleep_classes_means = [] # Initialise
+# ----------------------------- LDA -------------------------------
+
+# Constants
+sleep_classes_means = []
+number_of_class_epochs = []
 sleep_classes = np.unique(target_output) # This is a list [1, 2, 3, 4] and each represents a different class
 # Awake: 1, Light Sleep: 2, Deep Sleep: 3, REM: 4
 
-for i in sleep_classes:
-    mask = (target_output == i) # I had to look up how do only select each class
+N = input.shape[0]
+K = len(sleep_classes)
+
+# Better name for total_covariances
+total_covariance_matrices_sum = np.zeros((10, 10))
+covariance_matrices_sum = np.zeros((10, 10))
+covariance_matrix = np.zeros((10, 10))
+
+output = []
+
+
+# Compute the mean of each class AND the number of epochs for each class
+
+for sleep_class in sleep_classes:
+    mask = (target_output == sleep_class) # I had to look up how do only select each class
     input_sleep_stage = input[mask]
 
     # Creating the right size numpy array for the calculations
-    # These names still aren't very informative, even less with sleep stage suffix added
-    N_sleep_stage = input_sleep_stage.shape[0]
-    M_sleep_stage = input_sleep_stage.shape[1]
 
-    sleep_stage_sum = np.zeros((1, M_sleep_stage))
+    num_of_rows = input_sleep_stage.shape[0]
+    num_of_columns = input_sleep_stage.shape[1] # How many columns there are, always 10
 
-    # Calculating mean by adding all of them
+    sleep_stage_sum = np.zeros((1, num_of_columns))
+
+    # Calculating mean by adding all of them then dividing
     for row in input_sleep_stage:
         sleep_stage_sum = np.add(sleep_stage_sum, row)
-
-    # Then dividing
-    sleep_stage_mean = np.divide(sleep_stage_sum, N_sleep_stage)
+    sleep_stage_mean = np.divide(sleep_stage_sum, num_of_rows)
 
     # Finially adding them to the list of means
+    # Add the number of epochs for each class
+
     sleep_classes_means.append(sleep_stage_mean)
+    number_of_class_epochs.append(num_of_rows)
 
 
-
-# Compute the mean of all of the data
-
-N = input.shape[0] # Although these variable names aren't descriptive they are what is used in the paper
-M = input.shape[1] # The names can be changed later to be more informative
-
-total_sum = np.zeros((1, M))
-for row in input:
-    total_sum = np.add(total_sum, row)
-
-total_mean = np.divide(total_sum, N)
+# Compute the prior beliefs for each of the sleep classes
+sleep_classes_priors = np.divide(number_of_class_epochs,  N)
 
 
-# Testing to see if the means match
+# Compute covariance matrix - Later iteration might combine this with computing means and number of epoch?
+for sleep_class in sleep_classes:
+    covariance_matrices_sum = np.zeros((10, 10))
+    mask = (target_output == sleep_class)
+    input_sleep_stage = input[mask]
 
-test_sum = np.zeros((1, 10))
-for i in sleep_classes_means:
-    test_sum = np.add(test_sum, i)
-test_mean = np.divide(test_sum, 4)
+    for row in input_sleep_stage:
+        # Subtract 1 as sleep_classes is [1, 2, 3, 4] and we want indexed from 0
+        point_to_mean = np.subtract(row, sleep_classes_means[sleep_class - 1])
+        covariance_matrix = np.outer(point_to_mean, np.transpose(point_to_mean))
 
-print(test_mean)
-print(total_mean)
+        covariance_matrices_sum = np.add(covariance_matrices_sum, covariance_matrix)
 
+    total_covariance_matrices_sum = np.add(total_covariance_matrices_sum, covariance_matrices_sum)
 
-
-
-
-# Compute between class matrix
-
-# NEED TO STORE Ni in the computing of means into an numpy array 
-sleep_classes_N = []
+covariance_matrix = np.divide(covariance_matrices_sum, 1 / (N - K))
 
 
-# need a better name 
-between_class_matrix = np.zeros((10, 10)) #Sb is an (M X M) matrix 
-num_of_classes = 4 # sleep_classes = np.unique(target_output) ????
+def linear_discriminant_function(x, covariance_matrix, class_mean, prior):
+    sigma_inverse_times_mean = np.linalg.solve(covariance_matrix, class_mean.T).T
+    # @ sign is matrix multiplication
+    first_term = x @ sigma_inverse_times_mean
+    second_term = - 0.5 * class_mean @ sigma_inverse_times_mean
+    third_term = np.log(prior)
 
+    delta_k = first_term + second_term + third_term
+    return delta_k
 
-for c in range(num_of_classes): # c was used in the paper 
-  distance_to_mean = np.subtract(sleep_classes_means[c], total_mean)
-  between_class_matrix = np.add( np.matmul(np.matmul(distance_to_mean, sleep_classes_N[c]), np.transpose(distance_to_mean)) # can i do this for matrices / non commutative?
+print(covariance_matrix.shape)
+print(sleep_classes_means[0].shape)
+sigma_inverse_times_mean = np.linalg.solve(covariance_matrix, sleep_classes_means[0].T).T
+print(sigma_inverse_times_mean.shape)
 
-
-
-
-
-                                
-
-# Compute within class matrix 
-
-within_class_matrices = []
-
-within_class_matrix = np.zeros((10, 10))
-
-# Better name for W 
-W = np.zeros() # size of W???
-Ws = []
-
-
-for j in range(num_of_classes): # sleep_classes = np.unique(target_output) ????
-  # Reset within_class_matrix
-  within_class_matrix = np.zeros((10, 10))
-
-  # Reset W
-  W = np.zeros() # size of W???
-
-  mask = (target_output == i) # I had to look up how do only select each class  
-  input_sleep_stage = input[mask]
-  for i in input_sleep_stage: 
-    point_to_mean = np.subtract(i, sleep_classes_means[j])
-    within_class_matrix = np.matmul(point_to_mean, np.transpose(point_to_mean))
-
-    within_class_matrices.append(within_class_matrix)
-
-    # Might as well compute W here as i have everything 
-    # then maybe i dont need within_class_matrices
-
-    W = np.matmul(np.inverse(within_class_matrix), between_class_matrix)
-
-    W_eigenvalues, W_eigenvectors = numpy.linalg.eig(W)
-
-
-
-
-
-# Then we need to sort eigenvectors by their eigenvalues 
-# and project into lower dimensional space???
 
 """
-num_epochs = len(all_epochs)
-#num_light_sleep_epochs =
-#num_deep_sleep_epochs =
-#num_rem_epochs =
-#num_awake_epochs =
+for c in sleep_classes:
+    output.append(linear_discriminant_function(input, covariance_matrix, sleep_classes_means[c - 1], sleep_classes_priors[c - 1]))
 
-# Put ALL of this in a for loop, and change K for each class
-prior_k =
-
-# Find mean for each class
-for sleep_class in classes:
-
-
-means()
-
-for epoch in light_sleep_epochs:
-    epoch_sum += epoch
-sum(light_sleep_epochs)
-
-mean_light_sleep = epoch_sum / num_light_sleep_epochs
-
-# Compute sigma / shared covariance
-sigma = 1 / num_epoch - K # What is K
-
-
-sigma = sigma * ()
-
-# Assume normally distributed
-# Own mean but SHARED covariance, so the covariance in the function would be the same
-def gaussian(mean, covariance, dimensions):
-    coefficient = 1 / ((2 * pi) ^ (dimensions / 2)) # Is ^ the same as **
-    f = coefficient * (e ** (-0.5 * np.transpose(x - mean_x) * np.inverse(sigma) * (x - mean_x)))
-
-# Bayes rule
-posterior = gaussian() * prior_k / something
-# BUT we dont need it because we just approx max for the numerator
-
-weight_k = inverse(sigma) * mean_k
-bias_k = (-0.5 * np.transpose(mean_k) * np.inverse(sigma) * mean_k) + ln (prior_k)
-
-linear_discriminant_function = weight_k * x + bias_k
-
-# Classification
-y = argmax(linear_discriminant_function)
-
-# Band powers are strongly correlated so ledoit-wolf classifier
-
-# Evaluation metrics
 """
-
-
 
 
 
