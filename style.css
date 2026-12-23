@@ -1,63 +1,51 @@
-/* Importing Fonts WARNING FROM AI*/
+/* Importing fonts */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300..900;1,300..900&display=swap');
 
-
-/* Global Variables */
-.light-mode {
-  --body-colour: #0B0F0D
-  --box-colour: 
-  --nav-bar-colour: 
-
-
-}
-
-.dark-mode {
-  --body-colour: #0B0F0D
-  --box-colour: #1E1E1E
-  --nav-bar-colour: #202124
-
-
-}
+@import url('https://fonts.googleapis.com/css?family=Lexend');
 
 
 
-/* ALL */
+/* Initial code */
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth; /* This causes a transition to each section when clicked */
 }
 
 h1 {
-  font-family: "Fraunces", serif;
+  font-family: "Fraunces", serif; 
   font-size: 50px;
+}
+
+h2 {
+  font-family: "Fraunces", serif;
 }
 
 body {
   background-color: #0B0F0D;
   font-size: 20px;
   color: #FFFFFF;
-
-
-
+  font-family: "Lexend";
 }
 
-p {
-  font-family: "Fraunces", serif;
-  
+/* Table elements are used for each section as they are suitable for formatting text and images*/
+
+table {
+  width: 100%;
 }
 
-a {
-  color: #FFFFFF
-}
+/* The "box" class is used to subdivide each section allowing for decomposition of code and clearly labeling what each section does to the user*/
 
 .box {
   margin-left: 5%;
   margin-right: 5%;
-  margin-bottom: 80px;
-  background-color: #1E1E1E;
+  margin-bottom: 80px; /* Gap bewtween sections */
+  background-color: #1E1E1E; /* Different colour to the background*/
   padding: 25px; 
-  border-radius: 16px;
+  border-radius: 16px; /* Rounded corners */
 }
+
+
+
 
 
 
@@ -69,29 +57,27 @@ a {
   background-color: #202124;
   overflow: hidden;
   border: 1px solid #474646;
-  position: sticky;
+  position: sticky; /* Ensures it is always on screen */
   top: 0;
   z-index: 1000; 		/* This lets it go infront of the images */
 }
 
 .topnav a {
   float: left;
-  color: #f2f2f2;
+  color: #f2f2f2; /* White */
   text-align: center;
   padding: 16px 16px;
-  text-decoration: none;
+  text-decoration: none; /* Removes underlines from text */
   font-size: 26px
 }
 
 .topnav a.active {
-  background-color: DarkBlue;
-  color: white;
+  background-color: DarkBlue; /* Changes colour depending on which section of the page you are in */
 }
 
 .topnav button {
-  float: right;
   background-color: #0B0F0D; 
-  color: #FFFFFF;
+  color: #f2f2f2; /* White */
   font-size: 16px;
   border-radius: 15px;
   padding: 5px;
@@ -99,28 +85,31 @@ a {
 
 
 
+
+
+
+
 /* INPUT AREA */
 .input {
+  /* Star background image */
   background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR3UFwmnGoPnMoAO7XvdarjUA7gqgkle66PfBFt7HtD688m8dePXLJN9Qkv&s=10');
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
   height: 75vh;
   width: 100%;
-
 }
 
 .input form {
   text-align: center;
-
 }
 
-
-.file-input-area {
-
+.input p {
+  font-size: 25px; /* Larger text to attract attention */
 }
 
-.file-input-area::file-selector-button {
+/* Format the file-selector-button as the same as the other buttons */
+.file_input_area::file-selector-button {
   background-color: #0B0F0D; 
   color: #FFFFFF;
   font-size: 15px;
@@ -140,61 +129,90 @@ a {
 
 
 
+
+
+
+
 /* OUTPUT AREA */
 .box output {
   border: 5px;
-  border-color: #262C2A; /* border color is not working */
-
   
 }
 
 
+.output td {
+  padding-left: 15px;
+  padding-bottom: 15px;
+}
 
-.brain img {
+#raw_file_image {
   border-radius: 16px;
-  width: 40%;
+  height: 250px;
+  width: 450px;
   position: relative;
-  float: none;
+  display: block;
+  margin: auto;
+}
+
+#hypnogram_image {
+  border-radius: 16px;
+  width: 300px;
+  position: relative;
+  display: block;
+  margin: auto;
 }
 
 
 
-/* PERSONAL DETAILS */
 
-.personal_details form {
+
+/* Additional form */
+
+.additional_form form {
   text-align: left;
 }
 
-/* PERSONAL DETAILS */
+input[type=text] {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  box-sizing: border-box;
+  border: none;
+  background-color: #0B0F0D;
+  color: #f2f2f2; /* White */
+}
+
+/* Additional form */
+
+
+
+
+
 
 
 /* INFORMATION */
-.information {
 
-}
 
 /* INFORMATION */
 
 
 /* USEFUL LINKS */
-.links {
-}
 
 .links img {
   border-radius: 16px;
   width: 250px;
   position: relative;
-  float: right;
+}
 
+#academic_papers {
+  display: block;
+  margin: auto;
 }
 
 /* USEFUL LINKS */
 
 
 /* BIOGRAPHY */
-
-.biography {
-}
 
 .biography img {
   border-radius: 16px;
@@ -208,9 +226,9 @@ a {
   color: black;
 }
 
+.biography td {
+  padding-left: 15px;
+}
+
 
 /* BIOGRAPHY */
-
-
-
-
