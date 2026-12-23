@@ -3,12 +3,13 @@
 
 
 <head>
+  <meta charset="UTF-8">
+
   <title>Computing NEA webpage</title>
 
-  <link rel="stylesheet" href="css_practice.css">
+  <link rel="stylesheet" href="style.css">
 
-  <script src="NEA_javascript.js"></script>
-
+  <script src="script.js"></script>
 </head>
 
 
@@ -22,12 +23,13 @@
 
 <div class="topnav">
 	<a class="active" href="#home">EEG sleep state predictor</a>
+  
 	<a href="#information">Helpful information</a>
 	<a href="#links">Useful links</a>
 	<a href="#biography">Biography</a>
 
 
-        <a href="#light_mode"> <button id="lightmode_button" type="submit" onclick="toggle_lightmode()">Light Mode</button></a>
+  <a href="#light_mode"> <button id="lightmode_button" type="submit" onclick="toggle_lightmode()">Light Mode</button></a>
 
 </div>
 
@@ -38,67 +40,138 @@
 
 
 <!-- INPUT AREA -->
+
 <div class="input">
-
-<h1>testing again</h1>
-<p> Please enter your EEG file here by clicking the button: </p>
-
-
-<!-- from AI replace!!!! -->
-<form action="/predict" method="POST" enctype="multipart/form-data">
-	<input type="file" name="userFile" class="file-input-area">
-		<br>
-		<button type="submit">Submit!</button>
-		</br>
-</form>
-
-<!-- from AI may not work!!!! -->
+  <h1>Discover your sleep quality today</h1>
+  <p> Please enter your EEG file here by clicking the button: </p>
 
 
+  <form action="/action_page.php">
+
+    <input type="file" id="raw_file" name="raw_file" class="file_input_area">
+  	<br>
+  	<button type="submit">Submit</button>
+    
+  </form>
 </div>
-
-
 
 <!-- INPUT AREA -->
 
 
+  
+
 <br><br><br>
 
-<!-- OUTPUT AREA -->
+  
 
+<!-- OUTPUT AREA -->
 <div class="box">
   <div class="output">
-  <h2>Output area</h2>
-  <p>Your results will appear here: </p>
-    <div class="brain">
-	<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-	<br>
-	<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-	<br>
-	<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-    </div>
+    <h2>Your output will appear here</h2>
+
+    
+    <table>
+      <tr> <!-- Row 1: Raw File-->
+        <td>
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template" id="raw_file_image">
+        </td>
+
+        <td><p>This image depicts the dual-voltage obtained from an example user's EEG file after approximately 7 hours sleep; specifically during the REM stage</p></td>
+      </tr>
+      
+      
+      <tr> <!-- Row 2: Hypnogram-->
+        <td>
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template" id="hypnogram_image">
+        </td>
+
+        <td><p>This is a representation of the same user's fluctuation between the four sleep stages: REM, deep sleep, light sleep, and awake</p></td>
+      </tr>
+
+      
+      <tr> <!-- Row 3: Scores and Estimates -->
+        <td><h2>Accuracy Score: 0.81%</h2></td>
+        <td><h2>Sleep Estimate: 8h 32min</h2></td>
+      </tr>
+    </table>
   </div>
 </div>
 <!-- OUTPUT AREA -->
 
 
-<!-- WARNING CAN REMOVE! PERSONAL DETAILS to increase complexity -->
+
+
+<!-- Additional form -->
 <div class="box">
-  <div class="personal_details">
-  <h2>Personal Details</h2>
+  <div class="additional_form">
+    <h2>Don't have an EEG headset? </h2>
+    <p>Complete this form to estimate your sleep quality</p>
 
 <form>
-  <label for="age">Enter your age: </label><br>
-  <input type="text" id="personal_data_age" name="personal_data_age"><br>
+  
+  <!-- Pre-existing conditions -->
+  
+  <label for="sleep_conditions"> Do you have any pre-existing sleep conditions? This includes the use of sleeping aids </label>
+  <br>
+  <input type="text" id="sleep_conditions_input" name="sleep_conditions_input">
+  <br>
+  
+  <!-- Sleep Quality-->
+  
+  <label for="sleep_quality">How would you rate your sleep quality from 1 - 10? </label>
+  <br>
+  <input type="text" id="sleep_quality_input" name="sleep_quality_input">
+  <br>
 
-  <label for="sex">Enter your sex: </label><br>
-  <input type="text" id="personal_data_sex" name="personal_data_sex"><br>
+  
+  <!-- Bedtime -->
+  
+  <label for="bedtime">What time do you usually get into bed? </label>
+  <br>
+  <input type="text" id="bedtime_input" name="bedtime_input">
+  <br>
 
-  <label for="sex">Would you describe yourself as a morning person or a night owl? </label><br>
-  <input type="text" id="personal_data_chronotype" name="personal_data_chronotype"><br>
+  
+  <!-- Sleep Latency -->
 
-  <label for="sex">Do you use your phone / social media late at night? </label><br>
-  <input type="text" id="personal_data_technology" name="personal_data_technology"><br>
+  <label for="sleep_latency">How many minutes does it take you to fall asleep?</label>
+  <br>
+  <input type="text" id="sleep_latency_input" name="sleep_latency_input">
+  <br>
+
+  
+  <!-- Wake-up Time -->
+  
+  <label for="waketime">What time do you usually wake up? </label>
+  <br>
+  <input type="text" id="waketime_input" name="waketime_input">
+  <br>
+
+  <!-- Caffine Use -->
+  
+  <label for="caffine_use">Do you take caffeine? </label>
+  <br>
+  <input type="text" id="caffine_use_input" name="caffine_use_input">
+  <br>
+
+  <label for="caffine_time">What time do you usually take caffeine?</label>
+  <br>
+  <input type="text" id="caffine_time_input" name="caffine_time_input">
+  <br>
+  
+  <!-- Chronotype -->
+  
+  <label for="chronotype">Would you describe yourself as a morning person or a night owl? </label>
+  <br>
+  <input type="text" id="chronotype_input" name="chronotype_input">
+  <br>
+
+  <!-- Phone Use -->
+
+  <label for="phone_use">Do you use your phone / social media late at night? </label>
+  <br>
+  <input type="text" id="phone_use_input" name="phone_use_input">
+  <br>
 <form>
 
 
@@ -126,9 +199,9 @@
 
   <p>Our model allows you to classify 5 sleep stages: Awake, NREM Sleep Stage 1, NREM Sleep Stage 2, NREM Sleep Stage 3/4, and REM sleep. REM stands for Rapid Eye Movement and marks the period of main dreaming activity, characterised by full body paralysis excluding the eyes which move frequently. </p>
 
-  <h3>Sample question 1</h3>
+  <h3>Is there a specifically required file format for EEG data uploads?</h3>
 
-  <p> sample answer 1 </p>
+  <p> Yes, EDF files are currently our only accepted file format for EEG data uploads. For example, screenshots and jpegs will be rejected. </p>
 
 
   </div>
@@ -137,49 +210,64 @@
 
 
 
+  
+
 
 
 <!-- USEFUL LINKS -->
 <div class="box">
-<div class="links" id="links">
+  <div class="links" id="links">
+  <h2>Useful Links</h2>
+  <h3>Want to learn more? Click on the images below to access credited sleep resources: </h3>
+    
+    <table>
+      <tr> <!-- NHS -->
+        <td><p>The NHS offers services to identify whether you are getting sufficient sleep. If frustration with sleep continues to occur, consider seeking an appointment with your GP.</p></td>
 
-<h2>Useful Links</h2>
-
-<h3>Want to learn more? Here are some useful links to guide you along your sleep journey: </h3>
-
-<a href="https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/" target="_blank"> NHS link </a><br>
-
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-
-<p>The NHS provides ways to identify whether you are getting enough sleep. If frustration with sleep continues, consider seeking an appointment with your GP</p> <br>
-
-<br><br><br>
-
-
-<a href="https://www.sleepfoundation.org/sleep-hygiene/healthy-sleep-tips" target="_blank"> Sleep hygiene </a><br>
-
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-
-<p>The Sleep Foundation is an information platform which provides expert advice, evidence based sleep insights and product reviews on sleep products</p> <br>
-<br><br><br>
+        <td>
+          <a href="https://www.nhs.uk/every-mind-matters/mental-health-issues/sleep/" target="_blank"> 
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSBqq-KVPMO8RortoDw-5yvI0oberUMCinWktMvX95UKQ&s=10" alt="Template"></a>
+        </td>
+      </tr>
 
 
+      <tr> <!-- The Sleep Foundation -->
+        <td><p>The Sleep Foundation is an information platform which provides expert advice, evidence based sleep insights, and reliable reviews on sleep products.</p></td>
 
-<a href="https://www.thesleepcharity.org.uk/" target="_blank"> The Sleep Charity </a><br>
+        <td>
+          <a href="https://www.sleepfoundation.org/sleep-hygiene/healthy-sleep-tips" target="_blank"> 
+            <img src="https://images.squarespace-cdn.com/content/v1/62ca035f58e53531b1d59e99/438f3d26-46d2-413a-8a1f-220c7f43adf5/sleepfoundation-logo.jpg" alt="Template"></a>
+        </td>
+      </tr> 
 
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
+      
+      <tr> <!-- Sleep Charity -->
+        <td>
+          <p>Specialising in support for vulnerable individuals suffering as a consequence of insomnia, the Sleep Charity focuses a section of its website on adolescent-specific advice and knowledge, offering a dedicated helpline for teens requiring support.</p>
+        </td>
+        
+        <td>
+          <a href="https://www.thesleepcharity.org.uk/" target="_blank">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqUzm3a_jsKvZL8mWBygB7d57Hv2ZyfqIkcfoKyTGlvw&s=10" alt="Template">
+          </a>
+        </td>
+      </tr>
 
-<p>The Sleep Foundation is an information platform which provides expert advice, evidence based sleep insights and product reviews on sleep products</p> <br>
+    </table>
+
+
+
+
+
+<h2>Academic papers</h2>
+
+<p> The Extraordinary Importance of Sleep </p>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6281147/"><img id="academic_papers" src="https://website-assets.studocu.com/img/document_thumbnails/c387416ae7b90758e213239e456cfbd2/thumb_1200_1665.png" alt="Template">
+
+</a>
 
 
 </div>
-<h2>Academic papers</h2>
-<p>For those who want to read deeper</p> <br>
-
-<p> The Extraordinary Importance of Sleep </p>
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
-
-
 </div>
 <!-- USEFUL LINKS -->
 
@@ -190,11 +278,22 @@
 <!-- Biography -->
 <div class="box">
 <div class="biography" id="biography">
-
 <h2>Biography</h2>
-<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
+  <table>
+  <tr>
+    <td>
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVyY25NJZCEey5ZUC7SCOXExjvMxCTylgqA-OHGCcOnWmbN-ZNXF0uSZeM&s=10" alt="Template">
+    </td>
+    <td>
+      <p>Hi, I am Thomas Delfino, creator of EEG Sleep State predictor. The average human spends roughly 25 years of their life asleep. However, the majority of people don't regard it with as much importance as it deserves. Sleep impacts our health, happiness and general quality of life, so we should consider it a priority, and reclaim the decades you spend in the dark.</p>
+    </td>
+    
 
-<p>Hi, I am Thomas Delfino, creator of EEG Sleep State predictor. The average human spends roughly 25 years of their life asleep. However, the majority of people don't regard it with as much importance as it should be. Sleep impacts our health, happiness and general quality of life so we should treat treat our sleep like a priority, and reclaim the decades you spend in the dark.</p>
+
+
+
+
+  </table>
 
 </div>
 </div>
@@ -205,6 +304,3 @@
 </body>
 
 </html>
-
-
-
